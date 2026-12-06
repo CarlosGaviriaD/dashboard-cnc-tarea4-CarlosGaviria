@@ -5,7 +5,7 @@ Dashboard interactivo desarrollado en **Streamlit** como extensión comunicativa
 El conjunto de datos reúne 1.000 mediciones de un proceso de mecanizado CNC clasificadas en operación normal (`Normal`), desgaste (`Wear`) e inestabilidad (`Instability`). Presentar esta información de forma visual e interactiva permite que responsables de producción y mantenimiento exploren rangos de operación y detecten comportamientos atípicos sin necesidad de revisar código o tablas crudas.
 
 ## Enlace al dashboard publicado
-* **Dashboard en Streamlit Community Cloud:** `[Pega aquí tu URL de https://...streamlit.app]`
+* **Dashboard en Streamlit Community Cloud:** https://dashboard-cnc-tarea4-carlosgaviria-gjn9ygp5exnf8dw6gmcgtf.streamlit.app
 
 ## Captura de pantalla
 ![Dashboard en funcionamiento](captura_dashboard.png)
