@@ -10,9 +10,13 @@ st.set_page_config(
     layout="wide",
 )
 
+URL_STREAMLIT = "https://dashboard-cnc-tarea4-carlosgaviria-gjn9ygp5exnf8dw6gmcgtf.streamlit.app"
+URL_GITHUB = "https://github.com/CarlosGaviriaD/dashboard-cnc-tarea4-CarlosGaviria"
+
 CSV_NAME = "Monitoreo y Detección de Fallas en Mecanizado CNC (Acelerómetros y Corriente).csv"
 BASE_DIR = Path(__file__).resolve().parent
 CSV_PATH = BASE_DIR / CSV_NAME
+IMG_PATH = BASE_DIR / "captura_dashboard.png"
 
 
 @st.cache_data
@@ -37,7 +41,10 @@ st.caption(
 # --- Sidebar: Filtros interactivos ---
 with st.sidebar:
     st.header("Filtros")
-    st.markdown("**Autor:** Carlos Santiago Gaviria Diaz  \n**Curso:** Programación para el análisis de datos (203008069) — UNAD")
+    st.markdown(
+        "**Autor:** Carlos Santiago Gaviria Diaz  \n"
+        "**Curso:** Programación para el análisis de datos (203008069) — UNAD"
+    )
     st.divider()
 
     conditions = sorted(df["tool_condition"].dropna().unique().tolist())
@@ -74,7 +81,9 @@ if selected_conditions:
 else:
     filtered_df = df.iloc[0:0]
 
-# --- Sección 1: Exploración de datos ---
+# ==============================================================================
+# COMPONENTE 1: Exploración de datos y visualizaciones del EDA
+# ==============================================================================
 st.header("1. Exploración de datos")
 
 if filtered_df.empty:
@@ -90,7 +99,6 @@ m4.metric("Media corriente (A)", f"{filtered_df['current_amp'].mean():.3f}")
 st.subheader("Tabla filtrable de registros")
 st.dataframe(filtered_df, use_container_width=True)
 
-# --- Sección 2: Visualizaciones ---
 st.header("2. Visualizaciones")
 st.caption("Gráficos interactivos del análisis exploratorio actualizables según los filtros de la barra lateral.")
 
@@ -130,7 +138,9 @@ with g3:
     st.pyplot(fig3)
     plt.close(fig3)
 
-# --- Sección 3: Validación estadística ---
+# ==============================================================================
+# COMPONENTE 2: Validación estadística y hallazgos para audiencia no técnica
+# ==============================================================================
 st.header("3. Validación estadística")
 
 normal_curr = df.loc[df["tool_condition"] == "Normal", "current_amp"].dropna()
@@ -159,7 +169,6 @@ if len(normal_curr) > 1 and len(non_normal_curr) > 1:
             "vibraciones y la revisión física de la herramienta."
         )
 
-# --- Sección 4: Hallazgos / Acerca del análisis ---
 st.header("4. Hallazgos — Acerca del análisis")
 
 st.markdown(
@@ -212,3 +221,111 @@ with nh2:
     ax_n2.set_title("Rango de corriente eléctrica por estado de la herramienta")
     st.pyplot(fig_n2)
     plt.close(fig_n2)
+
+# ==============================================================================
+# COMPONENTE 3: Despliegue en Streamlit Community Cloud, Repositorio y Evidencia
+# ==============================================================================
+st.divider()
+st.header("5. Componente 3 — Despliegue en la nube y evidencias")
+
+st.markdown(
+    f"""
+    Esta aplicación fue desarrollada como extensión comunicativa del EDA de la Tarea 3 y desplegada
+    públicamente en **Streamlit Community Cloud** a partir del repositorio en GitHub.
+
+    * **Dashboard publicado (Streamlit Community Cloud):** [{URL_STREAMLIT}]({URL_STREAMLIT})
+    * **Repositorio público (GitHub):** [{URL_GITHUB}]({URL_GITHUB})
+    """
+)
+
+if IMG_PATH.exists():
+    st.subheader("Evidencia visual del dashboard en funcionamiento")
+    st.image(str(IMG_PATH), caption="Captura del dashboard CNC en ejecución", use_container_width=True)
+else:
+    st.caption(
+        "Si deseas mostrar la captura de pantalla directamente dentro de este apartado en la app, "
+        "sube la imagen al repositorio con el nombre `captura_dashboard.png`."
+    )
+
+# ==============================================================================
+# EJERCICIOS DE IA (T4-A, T4-B, T4-C) Y BITÁCORA DE TRAZABILIDAD
+# ==============================================================================
+st.divider()
+st.header("6. Ejercicios de IA (T4-A, T4-B y T4-C) y trazabilidad")
+
+with st.expander("Ejercicio T4-A — Arquitectura y depuración del código del dashboard"):
+    st.markdown(
+        """
+        * **Prompt utilizado:** *"Actúa como revisor técnico en Python y Streamlit. Revisa una aplicación en
+          Streamlit que carga un CSV de monitoreo CNC (`acc_x`, `acc_y`, `acc_z`, `current_amp`,
+          `tool_condition`), filtra por condición y rango numérico, calcula métricas descriptivas, muestra
+          gráficos con Matplotlib/Seaborn y realiza una prueba t de Welch (`scipy.stats.ttest_ind`).
+          Identifica riesgos de caché, filtros vacíos, cierre de figuras y despliegue en Streamlit Community Cloud."*
+        * **Síntesis de la respuesta de la IA:** Sugirió usar `@st.cache_data` para la lectura del CSV,
+          validar `filtered_df.empty` antes de calcular métricas o graficar, cerrar explícitamente las figuras
+          (`plt.close(fig)`) para evitar fugas de memoria y resolver rutas relativas con `pathlib.Path`.
+        * **Evaluación crítica y validación propia:** Se verificó el funcionamiento en el despliegue real en
+          Streamlit Community Cloud y se comprobó que al quedar `filtered_df` vacío el flujo se detenga con
+          `st.stop()` tras mostrar una advertencia clara.
+        """
+    )
+
+with st.expander("Ejercicio T4-B — Comunicación de resultados a audiencia no técnica"):
+    st.markdown(
+        """
+        * **Prompt utilizado:** *"Redacta una explicación clara y sin jerga estadística excesiva para jefes de
+          planta y mantenimiento sobre un conjunto de 1.000 registros de mecanizado CNC (`Normal`, `Wear`,
+          `Instability`) con variables `acc_x`, `acc_y`, `acc_z` y `current_amp`, incluyendo la comparación de
+          corriente entre operación normal y no normal mediante prueba t de Welch. Evita presentar una
+          diferencia estadística como causalidad absoluta de falla."*
+        * **Síntesis de la respuesta de la IA:** Propuso estructurar la comunicación en cuatro preguntas
+          operativas (*¿Qué analicé?*, *¿Qué encontré?*, *¿Qué significa?* y *¿Qué se recomendaría?*) y
+          presentar las variaciones de sensores como señal de seguimiento complementaria a la revisión física.
+        * **Evaluación crítica y validación propia:** Se contrastó el texto con los datos del dataset y se
+          precisó que la prueba *t* de Welch compara medias de `current_amp` entre `Normal` y el resto de
+          registros (`!= "Normal"`), manteniendo precaución frente a inferencias causales apresuradas.
+        """
+    )
+
+with st.expander("Ejercicio T4-C — Límites metodológicos, sesgos y trazabilidad"):
+    st.markdown(
+        """
+        * **Prompt utilizado:** *"Evalúa las limitaciones metodológicas y posibles sesgos de interpretar un
+          tablero interactivo de 1.000 mediciones de mecanizado CNC (`Normal`, `Wear`, `Instability`) con
+          filtros dinámicos y prueba t de Welch. Señala qué información falta para un diagnóstico industrial
+          confiable y cómo documentar la trazabilidad del uso de IA."*
+        * **Síntesis de la respuesta de la IA:** Señaló el desbalance de clases en el conjunto de datos, la
+          sensibilidad de promedios y pruebas *t* ante valores atípicos, la falta de contexto secuencial o
+          temporal explícito y la importancia de registrar prompts, cambios aplicados y revisión humana.
+        * **Evaluación crítica y validación propia:** Se verificó la distribución de registros por condición
+          en el dataset y se consolidó la bitácora de trazabilidad vinculando cada ejercicio con su
+          validación en código y despliegue.
+        """
+    )
+
+st.subheader("Bitácora de trazabilidad del uso de IA")
+st.markdown(
+    """
+    | ID | Ejercicio | Rol del apoyo de IA | Validación / ajuste propio | Evidencia |
+    | :--- | :--- | :--- | :--- | :--- |
+    | **T4-A** | Código y despliegue | Estructura de `app.py`, caché, rutas y gráficos | Verificación de rutas, `filtered_df.empty` y prueba en nube | App en Streamlit y repo `CarlosGaviriaD/dashboard-cnc-tarea4-CarlosGaviria` |
+    | **T4-B** | Audiencia no técnica | Redacción divulgativa y estructura de hallazgos | Precisión sobre prueba *t* de Welch y cautela causal | Secciones 3 y 4 del dashboard |
+    | **T4-C** | Crítica y trazabilidad | Identificación de sesgos, límites y bitácora | Contraste con datos y consolidación de trazabilidad | Sección 6 del dashboard y cuaderno de entrega |
+    """
+)
+
+# ==============================================================================
+# REFERENCIAS BIBLIOGRÁFICAS (FORMATO APA 7.ª EDICIÓN)
+# ==============================================================================
+st.divider()
+st.header("7. Referencias bibliográficas (APA 7.ª edición)")
+
+st.markdown(
+    """
+    * Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering*, 9(3), 90–95. https://doi.org/10.1109/MCSE.2007.55
+    * McKinney, W. (2010). Data structures for statistical computing in Python. En S. van der Walt & J. Millman (Eds.), *Proceedings of the 9th Python in Science Conference* (pp. 56–61). https://doi.org/10.25080/Majora-92bf1922-00a
+    * Streamlit Inc. (s. f.). *Streamlit documentation*. https://docs.streamlit.io/
+    * Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., Burovski, E., Peterson, P., Weckesser, W., Bright, J., van der Walt, S. J., Brett, M., Wilson, J., Millman, K. J., Mayorov, N., Nelson, A. R. J., Jones, E., Kern, R., … SciPy 1.0 Contributors. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. *Nature Methods*, 17(3), 261–272. https://doi.org/10.1038/s41592-019-0686-2
+    * Waskom, M. L. (2021). seaborn: Statistical data visualization. *Journal of Open Source Software*, 6(60), 3021. https://doi.org/10.21105/joss.03021
+    """
+)
